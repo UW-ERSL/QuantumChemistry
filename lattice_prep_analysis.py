@@ -1,8 +1,14 @@
 """
-prep_landscape.py
-===================
+lattice_prep_analysis.py
+=========================
 Landscape analysis: What structure do Pauli coefficient vectors
-of many-body Hamiltonians actually have?
+of lattice model Hamiltonians actually have?
+
+Covers analytically constructed model Hamiltonians only:
+Fermi-Hubbard, Heisenberg XXZ, and transverse-field Ising (TFIM).
+These are built directly from Pauli operators in numpy — no PySCF
+or OpenFermion required. For molecular (ab initio) Hamiltonians,
+see molecular_prep_landscape.py and molecular_lcu_decomposition.py.
 
 For each Hamiltonian family, we analyze the PREP amplitude vector
 |alpha> proportional to sum_j sqrt(|alpha_j|) |j> and characterize:

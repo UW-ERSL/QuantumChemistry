@@ -19,95 +19,11 @@ from openfermion.chem import MolecularData
 from openfermionpyscf import run_pyscf
 from openfermion.transforms import jordan_wigner
 
-
-# ============================================================
-# 1. Molecule builders
-# ============================================================
-def build_molecule(name, geometry, basis='sto-3g', multiplicity=1, charge=0):
-    """Build molecular Hamiltonian and return Pauli decomposition."""
-    mol = MolecularData(geometry=geometry, basis=basis,
-                         multiplicity=multiplicity, charge=charge)
-    mol = run_pyscf(mol, run_scf=True, run_fci=True)
-    ham = mol.get_molecular_hamiltonian()
-    qubit_ham = jordan_wigner(ham)
-
-    # Extract coefficients (exclude identity)
-    terms = []
-    identity_coeff = 0
-    for pauli_ops, coeff in qubit_ham.terms.items():
-        if len(pauli_ops) == 0:
-            identity_coeff = coeff.real
-        else:
-            terms.append((pauli_ops, coeff.real))
-
-    coeffs = np.array([abs(t[1]) for t in terms])
-    n_qubits = mol.n_qubits
-
-    return {
-        'name': name,
-        'n_qubits': n_qubits,
-        'n_orbitals': mol.n_orbitals,
-        'n_electrons': mol.n_electrons,
-        'terms': terms,
-        'coeffs': coeffs,
-        'identity': identity_coeff,
-        'fci_energy': mol.fci_energy,
-        'hf_energy': mol.hf_energy,
-        'basis': basis,
-    }
-
-
-def h2(bond_length=0.74):
-    return build_molecule(
-        f'H2 (r={bond_length})',
-        [('H', (0, 0, 0)), ('H', (0, 0, bond_length))],
-        basis='sto-3g'
-    )
-
-
-def lih(bond_length=1.6):
-    return build_molecule(
-        f'LiH (r={bond_length})',
-        [('Li', (0, 0, 0)), ('H', (0, 0, bond_length))],
-        basis='sto-3g'
-    )
-
-
-def beh2(bond_length=1.3):
-    return build_molecule(
-        f'BeH2 (r={bond_length})',
-        [('Be', (0, 0, 0)),
-         ('H', (0, 0, -bond_length)),
-         ('H', (0, 0, bond_length))],
-        basis='sto-3g'
-    )
-
-
-def h2o(angle=104.5, oh_length=0.96):
-    """Water molecule."""
-    angle_rad = np.radians(angle)
-    return build_molecule(
-        f'H2O',
-        [('O', (0, 0, 0)),
-         ('H', (oh_length * np.sin(angle_rad/2), 0,
-                oh_length * np.cos(angle_rad/2))),
-         ('H', (-oh_length * np.sin(angle_rad/2), 0,
-                oh_length * np.cos(angle_rad/2)))],
-        basis='sto-3g'
-    )
-
-
-def h_chain(n_atoms, spacing=1.0):
-    """Linear hydrogen chain."""
-    geom = [('H', (0, 0, i * spacing)) for i in range(n_atoms)]
-    return build_molecule(
-        f'H{n_atoms} chain (r={spacing})',
-        geom, basis='sto-3g'
-    )
+from mol_utils import build_molecule, h2, lih, beh2, h2o, h_chain
 
 
 # ============================================================
-# 2. Coefficient analysis
+# 1. Coefficient analysis
 # ============================================================
 def analyze_molecular_coeffs(mol_data):
     """Detailed structural analysis of molecular Pauli coefficients."""

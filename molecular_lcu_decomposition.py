@@ -23,28 +23,19 @@ from openfermion.chem import MolecularData
 from openfermionpyscf import run_pyscf
 from openfermion.transforms import jordan_wigner
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'PyEncode'))
+from mol_utils import build_molecule, h2, lih, beh2, h2o, h_chain
 from pyencode import encode, SPARSE, STEP, GEOMETRIC, WALSH, LCU
-
 
 # ============================================================
 # 1. Generate molecular coefficient vectors
 # ============================================================
+
+
 def get_molecular_prep_vector(geometry, basis='sto-3g', mult=1, charge=0):
-    """Return sorted |alpha_j| vector for PREP oracle."""
-    mol = MolecularData(geometry=geometry, basis=basis,
+    """Thin wrapper for compatibility — returns (coeffs, n_qubits, n_orbitals)."""
+    mol = build_molecule('_tmp', geometry, basis=basis,
                          multiplicity=mult, charge=charge)
-    mol = run_pyscf(mol, run_scf=True, run_fci=True)
-    qubit_ham = jordan_wigner(mol.get_molecular_hamiltonian())
-
-    coeffs = []
-    for pauli_ops, coeff in qubit_ham.terms.items():
-        if len(pauli_ops) > 0:
-            coeffs.append(abs(coeff.real))
-
-    coeffs = np.array(sorted(coeffs, reverse=True))
-    return coeffs, mol.n_qubits, mol.n_orbitals
-
+    return mol['coeffs'], mol['n_qubits'], mol['n_orbitals']
 
 # ============================================================
 # 2. Pattern fitting: multi-geometric decomposition
