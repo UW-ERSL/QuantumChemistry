@@ -28,3 +28,6 @@ Thumbs.db
 .venv/
 venv/
 env/
+data/
+figs/
+
