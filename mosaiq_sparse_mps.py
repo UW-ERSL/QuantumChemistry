@@ -45,7 +45,18 @@ from qiskit.quantum_info import Statevector
 from pyencode.mps import encode_mps, mps_cascade_unitaries
 
 from mosaiq_THC import MOLECULES, mo_integrals, thc_als, prep_magnitudes
-from mosaiq_mps_table import alpha_to_v
+
+
+def alpha_to_v(alpha):
+    """Pad sorted |alpha| to 2^m and return v = sqrt(|alpha|/lambda)."""
+    a = np.sort(np.abs(alpha))[::-1]
+    N = len(a)
+    m = max(1, int(np.ceil(np.log2(N))))
+    a_use = np.zeros(2 ** m)
+    a_use[:N] = a
+    lam = float(np.sum(a_use))
+    v = np.sqrt(a_use / lam)
+    return v, lam, m, N
 
 
 # =============================================================
